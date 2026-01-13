@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        #plansza {
+            display: flex;
+            flex-direction: row;
+            height: 600px;
+            width: 830px;
+            border: solid black 2px;
+            box-sizing: border-box;
+            position: relative;
+            padding: 5px;
+        }
+
+        #podloga {
+            height: 2px;
+            background-color: black;
+            width: 830px;
+            position: absolute;
+            top: 550px;
+            left: -2px;
+        }
+
+        #postac {
+            height: 40px;
+            width: 40px;
+            background-color: greenyellow;
+            border-radius: 20%;
+            position: absolute;
+            top: 510px;
+        }
+
+        .wrog {
+            height: 20px;
+            width: 40px;
+            border-radius: 20%;
+            position: absolute;
+            background-color: red;
+
+        }
+
+        .strz {
+            height: 20px;
+            width: 4px;
+            background-color: blue;
+            position: absolute;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="plansza">
+        <div id="postac"></div>
+        <div id="podloga"></div>
+    </div>
+    <div id="score">0</div>
+
+
+
+    <script>
+        let odlewej = 0
+        let odgory = 20
+        let u = 0
+        let tablica = []
+        let postac = document.getElementById("postac")
+        postac.style.left = "400px"
+        postac.style.top = "510px"
+        let plansza = document.getElementById("plansza")
+        for (i = 0; i < 3; i++) {
+            odlewej = -600
+            let tab = []
+            for (j = 0; j < 15; j++) {
+                let wrog = document.createElement("div")
+                wrog.classList.add("wrog")
+                tab.push(wrog)
+                tab[j].style.top = odgory + "px"
+                tab[j].style.left = odlewej + "px"
+                plansza.append(tab[j])
+                odlewej += 40
+            }
+            tablica.push(tab)
+            odgory += 20
+        }
+        przes1()
+        function przes1() {
+            if (u < 800) {
+                for (i = 0; i < 3; i++) {
+
+                    for (j = 0; j < 15; j++) {
+                        let leftt = (parseInt(tablica[i][j].style.left)) + 10
+                        tablica[i][j].style.left = leftt + "px"
+
+                    }
+
+                }
+            } else {
+                u = 0
+
+                zejdzWDol()
+                przes2()
+                return
+            }
+            setTimeout(przes1, 100)
+            u += 10
+        }
+
+
+        function przes2() {
+            if (u < 200) {
+                for (i = 0; i < 3; i++) {
+
+                    for (j = 0; j < 15; j++) {
+                        let leftt = (parseInt(tablica[i][j].style.left)) - 10
+
+                        tablica[i][j].style.left = leftt + "px"
+
+                    }
+
+                }
+
+            } else if (u > 200) {
+                for (i = 0; i < 3; i++) {
+
+                    for (j = 0; j < 15; j++) {
+                        let leftt = (parseInt(tablica[i][j].style.left)) + 10
+
+                        tablica[i][j].style.left = leftt + "px"
+
+                    }
+
+                }
+
+            }
+            setTimeout(przes2, 100)
+            if (u == 200) {
+                zejdzWDol()
+
+            }
+            if (u == 400) {
+                u = -10
+                zejdzWDol()
+            }
+            u += 10
+        }
+
+        function zejdzWDol() {
+            for (let i = 0; i < 3; i++) {
+                for (let j = 0; j < 15; j++) {
+                    const topp = parseInt(tablica[i][j].style.top) + 30;
+                    tablica[i][j].style.top = topp + "px";
+                }
+            }
+        }
+
+
+       
+        let leweczko = 400;           
+        const minLeft = 0;
+        const maxRight = 790;         
+        postac.style.left = leweczko + "px";
+
+        const keys = { a: false, d: false };
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "a") keys.a = true;
+            if (e.key === "d") keys.d = true;
+
+            if (e.code === "Space" && !e.repeat) {
+                strzal();                 
+            }
+        });
+
+        document.addEventListener("keyup", (e) => {
+            if (e.key === "a") keys.a = false;
+            if (e.key === "d") keys.d = false;
+        });
+
+        function ruchPostaci() {
+            if (keys.a == true && leweczko > minLeft) {
+                leweczko -= 10;
+                postac.style.left = leweczko + "px";
+            }
+            if (keys.d == true && leweczko < maxRight) {
+                leweczko += 10;
+                postac.style.left = leweczko + "px";
+            }
+            requestAnimationFrame(ruchPostaci);
+        }
+        ruchPostaci();
+
+        function strzal() {
+            const x = parseInt(postac.style.left, 10);
+            const y = parseInt(postac.style.top, 10);
+
+            const pozstrz = document.createElement("div");
+            pozstrz.classList.add("strz");
+            pozstrz.style.left = (x + 18) + "px";
+            pozstrz.style.top = "490px";
+            plansza.append(pozstrz);
+            let wys = 490
+            let timer = setInterval(function () {
+
+                wys -= 10
+
+                pozstrz.style.top = wys + "px"
+                if (wys < 0) {
+                    clearInterval(timer)
+                    pozstrz.remove()
+                }
+                for(i = 0; i < tablica.length; i ++)  {
+                    for(j = 0; j < tablica[i].length; j++) {
+                        const wrog = tablica[i][j]
+                        if(!wrog) continue;
+    
+    
+                        if(colision(pozstrz, wrog)) {
+                            clearInterval(timer)
+                            pozstrz.remove()
+                            wrog.remove()
+                            
+                        }
+    
+                    }
+                }
+            }, 50);
+
+        }
+
+        function colision(a, b) {
+            const A = a.getBoundingClientRect();
+            const B = b.getBoundingClientRect();
+            return A.left < B.right && A.right > B.left && A.bottom > B.top && A.top < B.bottom
+        }
+
+    </script>
+</body>
+
+</html>
